@@ -14,6 +14,10 @@ identificar los algoritmos que requieren optimización.
 - Tiempo medido mediante performance.now().
 - Operaciones registradas mediante contadores.
 - Se excluye la generación de datos del tiempo medido.
+- Número de ejecuciones por función y tamaño de entrada:
+  una por cada medición registrada.
+- Los tiempos presentados son mediciones individuales,
+  no promedios de múltiples ejecuciones.
 
 ### Variables
 

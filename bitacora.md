@@ -500,7 +500,22 @@ rendimiento del motor de analítica.
 Su optimización será la prioridad de la siguiente
 versión.
 
-### Pendiente
+### Revisión entre compañeros
 
-Realizar la revisión del informe con un compañero
-y registrar su observación y mi respuesta.
+Observación:
+
+El compañero recomienda indicar el número de
+ejecuciones utilizadas para obtener las métricas
+de cada tabla y sugiere incorporar gráficos como
+una posible mejora visual del informe.
+
+Respuesta:
+
+Se agregó a la metodología el número de ejecuciones
+por medición, aclarando que los tiempos registrados
+corresponden a ejecuciones individuales y no a
+promedios.
+
+Los gráficos se consideran una mejora opcional,
+ya que las tablas actuales permiten interpretar
+los resultados y cumplen los requisitos del reto.
