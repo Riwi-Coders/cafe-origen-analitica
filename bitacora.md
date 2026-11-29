@@ -457,3 +457,50 @@ Se seleccionó `totalCiudadUnaPasada()` como implementación principal del motor
 Aunque la cadena de métodos es declarativa y legible, la versión de una pasada resulta más adecuada para un servidor con memoria limitada.
 
 Se conservarán ambas implementaciones para demostrar la comparación de rendimiento y consumo de recursos.
+
+## MiniReto 8 — Informe de rendimiento v0.2
+
+### Actividades realizadas
+
+- Clasificación temporal y espacial de las 21 funciones.
+- Medición del rendimiento con 10.000 ventas.
+- Proyección del rendimiento con 1.000.000 de ventas.
+- Clasificación de las funciones según su nivel de riesgo.
+- Diseño de un plan de optimización para clientesRecurrentes.
+
+### Revisión técnica asistida por IA
+
+Observación:
+
+La proyección de clientesRecurrentes utiliza O(n²),
+aunque su complejidad temporal en el peor caso es O(n³).
+
+Respuesta:
+
+Se utiliza el comportamiento experimental como modelo
+de proyección. Se incorporaron las mediciones anteriores
+para justificar esta decisión, diferenciando las
+estimaciones experimentales del peor caso teórico.
+
+### Aprendizaje
+
+Comprendí que optimizar un algoritmo no consiste
+únicamente en reducir su tiempo de ejecución, sino
+también en considerar su consumo de memoria.
+
+Identifiqué que almacenar información sobre los
+clientes permite evitar búsquedas y comparaciones
+repetidas, utilizando estructuras como Map o Set.
+
+### Conclusión
+
+clientesRecurrentes representa el mayor riesgo de
+rendimiento del motor de analítica.
+
+Su optimización será la prioridad de la siguiente
+versión.
+
+### Pendiente
+
+Realizar la revisión del informe con un compañero
+y registrar su observación y mi respuesta.

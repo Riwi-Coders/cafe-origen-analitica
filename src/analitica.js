@@ -384,6 +384,7 @@ module.exports = {
     totalVendidoMedido,
     ventaMayorMedido,
     totalPorCiudadMedido,
+    primeraVenta,
     primeraVentaMedido,
     clientesRecurrentes,
     totalCiudadCadena,
