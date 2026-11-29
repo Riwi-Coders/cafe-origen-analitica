@@ -384,3 +384,76 @@ Este costo adicional puede contribuir a la diferencia entre el tiempo estimado y
 El reporte funciona como un secretario que debe revisar cada venta y compararla con las demás para identificar clientes que han comprado más de una vez. Cada vez que encuentra una coincidencia, también debe revisar la lista de clientes recurrentes para evitar registrar al mismo cliente nuevamente.
 
 A medida que aumenta la cantidad de ventas, estas revisiones se multiplican considerablemente. Durante las pruebas, procesar 100.000 ventas tomó casi dos minutos. Por esta razón, es necesario mejorar la forma en que se identifican y registran los clientes recurrentes, evitando revisiones innecesarias y reduciendo el tiempo de espera.
+
+### Paso 6 — Clasificación de la complejidad del motor
+
+Se analizaron las funciones del motor considerando su complejidad temporal y espacial en el peor caso.
+
+- `n`: cantidad de ventas.
+- `c`: cantidad de ciudades diferentes.
+- `p`: cantidad de productos diferentes.
+
+#### Tabla de complejidades
+
+| Función | Temporal | Espacial | Justificación espacial |
+|---|---|---|---|
+| `valorVenta()` | O(1) | O(1) | Almacena un subtotal numérico. |
+| `totalVendido()` | O(n) | O(1) | Utiliza un acumulador. |
+| `unidadesVendidas()` | O(n) | O(1) | Utiliza un acumulador. |
+| `ventaMayor()` | O(n) | O(1) | Conserva una referencia a la venta mayor. |
+| `ticketPromedio()` | O(n) | O(1) | Utiliza acumuladores numéricos sin crear arreglos. |
+| `ventasPorCiudad()` | O(n) | O(1) | Acumula el valor de las ventas. |
+| `totalVendidoM()` | O(n) | O(n) | `map()` crea un arreglo adicional. |
+| `unidadesVendidasM()` | O(n) | O(n) | `map()` crea un arreglo adicional. |
+| `ventasPorCiudadM()` | O(n) | O(n) | `filter()` crea un arreglo adicional. |
+| `totalPorCiudad()` | O(n) | O(c) | Almacena una propiedad por ciudad diferente. |
+| `unidadesPorProducto()` | O(n) | O(p) | Almacena una propiedad por producto diferente. |
+| `topProductosPorValor()` | O(n + p log p) | O(p) | Crea estructuras adicionales según los productos diferentes. |
+| `ventasDelDia()` | O(n) | O(n) | `filter()` puede almacenar todas las ventas. |
+| `clientesRecurrentes()` | O(n³) | O(n) | Almacena clientes recurrentes sin duplicados. |
+| `primeraVenta()` | O(1) | O(1) | Accede directamente al primer elemento. |
+| `totalVendidoMedido()` | O(n) | O(1) | Utiliza un acumulador y un contador. |
+| `ventaMayorMedido()` | O(n) | O(1) | Conserva una referencia y un contador. |
+| `totalPorCiudadMedido()` | O(n) | O(c) | Agrupa por ciudades y utiliza un contador. |
+| `primeraVentaMedido()` | O(1) | O(1) | Acceso directo y actualización del contador. |
+| `totalCiudadCadena()` | O(n) | O(n) | Crea tres arreglos intermedios. |
+| `totalCiudadUnaPasada()` | O(n) | O(1) | Utiliza un acumulador sin arreglos intermedios. |
+
+#### Consideraciones especiales
+
+Las funciones de agrupación dependen de la cantidad de ciudades o productos diferentes.
+
+| Función | Espacial con catálogo fijo | Espacial en el peor caso general |
+|---|---|---|
+| `totalPorCiudad()` | O(1) | O(n) |
+| `unidadesPorProducto()` | O(1) | O(n) |
+| `topProductosPorValor()` | O(1) | O(n) |
+| `totalPorCiudadMedido()` | O(1) | O(n) |
+
+Nuestro generador utiliza cuatro ciudades y cinco productos. Mientras estos catálogos permanezcan fijos, las estructuras de agrupación no aumentarán proporcionalmente a la cantidad de ventas.
+
+En `topProductosPorValor()`, la complejidad temporal es O(n) con un catálogo fijo y O(n log n) en el peor caso general, considerando el costo del ordenamiento en Node.js.
+
+#### Conclusión del aprendizaje
+
+La complejidad temporal representa el crecimiento de la cantidad de operaciones, mientras que la complejidad espacial representa el crecimiento de la memoria adicional necesaria.
+
+Un algoritmo puede realizar millones de operaciones utilizando una cantidad constante de memoria. Modificar repetidamente una variable no significa crear nuevas variables.
+
+Las funciones instrumentadas conservan su clasificación Big O porque actualizar el contador añade un costo constante por operación.
+
+Los métodos de arreglos pueden mejorar la legibilidad del código, pero también pueden generar estructuras intermedias que aumentan el consumo de memoria.
+
+### Paso 7 — Elección de la implementación definitiva
+
+Se seleccionó `totalCiudadUnaPasada()` como implementación principal del motor debido a las siguientes ventajas:
+
+- Realiza un único recorrido del arreglo.
+- No crea arreglos adicionales.
+- Tiene una complejidad espacial O(1), frente a O(n) de la versión encadenada.
+- Mantiene una complejidad temporal O(n).
+- Su implementación es sencilla de leer y mantener.
+
+Aunque la cadena de métodos es declarativa y legible, la versión de una pasada resulta más adecuada para un servidor con memoria limitada.
+
+Se conservarán ambas implementaciones para demostrar la comparación de rendimiento y consumo de recursos.

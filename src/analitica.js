@@ -257,6 +257,41 @@ function clientesRecurrentes(ventas) {
     return recurrentes;
 }
     
+// Mini reto 7 
+function totalCiudadCadena(ventas, ciudad) {
+    const ciudadNormalizada = ciudad.trim().toLowerCase();
+    const ciudadesNormalizadas = ventas.map((venta) => {
+
+        return {
+        ...venta,
+        ciudad: venta.ciudad.trim().toLowerCase()
+        }
+    })
+
+    const ciudadFiltrada = ciudadesNormalizadas.filter((ciudadBuscada) => ciudadBuscada.ciudad === ciudadNormalizada)
+
+    const ventasCiudad = ciudadFiltrada.map((venta1) => {
+        return valorVenta(venta1)
+    })
+
+    const ventasDeCiudad = ventasCiudad.reduce((acumulador, venta) => {
+        return acumulador + venta
+    }, 0)
+
+    return ventasDeCiudad
+}
+
+function totalCiudadUnaPasada(ventas, ciudad) {
+    const ciudadNormalizada = ciudad.trim().toLowerCase();
+    let acumulador = 0
+    for (const elemento of ventas){
+        if (elemento.ciudad.trim().toLowerCase() === ciudadNormalizada){
+           acumulador = acumulador + valorVenta(elemento)
+        }
+    }
+    return acumulador
+}
+
 if (require.main === module) {
     // Pruebas con el arreglo completo
     console.log(valorVenta(ventas[0]));
@@ -322,6 +357,13 @@ if (require.main === module) {
     ];
     console.log("---Funcion del Moodle---")
     console.log(clientesRecurrentes(ventasFuncionMoodle));
+
+    //Mini reto 7 
+    console.log("---Mini reto 7---")
+    console.log(totalCiudadCadena(ventas, "Medellín"))
+
+    console.log("---Total Ciudades---")
+    console.log(totalCiudadUnaPasada(ventas, "Medellín"))
 }
 
 // Exportaciones
@@ -343,5 +385,7 @@ module.exports = {
     ventaMayorMedido,
     totalPorCiudadMedido,
     primeraVentaMedido,
-    clientesRecurrentes
+    clientesRecurrentes,
+    totalCiudadCadena,
+    totalCiudadUnaPasada
 };
