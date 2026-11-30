@@ -292,6 +292,47 @@ function totalCiudadUnaPasada(ventas, ciudad) {
     return acumulador
 }
 
+function clientesRecurrentesSet(ventas){
+    const vistos = new Set();
+    const recurrentes = new Set();
+    
+    for(const elemento of ventas){
+        if (vistos.has(elemento.cliente)){
+            recurrentes.add(elemento.cliente)
+        }
+        vistos.add(elemento.cliente)
+    }
+    const arregloRecurrentes = [...recurrentes]
+    return arregloRecurrentes
+}
+
+function comprasPorCliente(ventas) {
+    const compras = new Map();
+
+    for (const elemento of ventas) {
+        if (compras.has(elemento.cliente)) {
+            const contador = compras.get(elemento.cliente);
+            compras.set(elemento.cliente, contador + 1);
+        } else {
+            compras.set(elemento.cliente, 1);
+        }
+    }
+
+    return compras;
+}
+
+function clientesRecurrentesMap(ventas) {
+    const compras = comprasPorCliente(ventas);
+    const recurrentes = [];
+
+    for (const [clave, valor] of compras){
+      if (valor >= 2)
+      recurrentes.push(clave)
+    }
+
+    return recurrentes;
+}
+
 if (require.main === module) {
     // Pruebas con el arreglo completo
     console.log(valorVenta(ventas[0]));
@@ -364,6 +405,10 @@ if (require.main === module) {
 
     console.log("---Total Ciudades---")
     console.log(totalCiudadUnaPasada(ventas, "Medellín"))
+
+    //Mini Reto 8
+    console.log("---Clientes Recurrentes con Set---")
+    console.log(clientesRecurrentesSet(ventas))
 }
 
 // Exportaciones
@@ -388,5 +433,8 @@ module.exports = {
     primeraVentaMedido,
     clientesRecurrentes,
     totalCiudadCadena,
-    totalCiudadUnaPasada
+    totalCiudadUnaPasada,
+    clientesRecurrentesSet,
+    comprasPorCliente,
+    clientesRecurrentesMap
 };

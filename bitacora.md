@@ -519,3 +519,106 @@ promedios.
 Los gráficos se consideran una mejora opcional,
 ya que las tablas actuales permiten interpretar
 los resultados y cumplen los requisitos del reto.
+
+## MiniReto 9 — Clientes recurrentes en tiempo lineal
+
+### 1. Entender el problema
+
+- Entrada: arreglo de objetos que representan ventas.
+- Salida: arreglo de identificadores únicos de clientes que realizaron dos o más compras.
+- Restricción: procesar 100.000 ventas en menos de un segundo.
+- El orden de los clientes retornados puede variar.
+
+### 2. Ejemplos y casos borde
+
+| Clientes de entrada | Resultado esperado |
+|---|---|
+| [] | [] |
+| [C01] | [] |
+| [C01, C02] | [] |
+| [C01, C01] | [C01] |
+| [C01, C01, C01] | [C01] |
+| [C01, C02, C01, C02] | [C01, C02] |
+
+### 3. Fuerza bruta
+
+La implementación original utiliza dos ciclos anidados para comparar clientes y el método `includes()` para evitar duplicados.
+
+Su complejidad temporal puede alcanzar O(n³) en el peor caso, aunque con los datos generados presenta un comportamiento aproximadamente cuadrático.
+
+El principal problema es la repetición innecesaria de búsquedas y comparaciones.
+
+### 4. Optimización
+
+Se plantearon dos alternativas:
+
+- Set: almacenar los clientes vistos y los recurrentes en dos estructuras independientes.
+- Map: almacenar cada cliente como clave y su cantidad de compras como valor.
+
+Estas estructuras permiten realizar consultas en tiempo constante esperado, evitando recorrer repetidamente los arreglos.
+
+### 5. Implementación
+
+Se implementaron tres funciones en `src/analitica.js`:
+
+- `clientesRecurrentesSet(ventas)`
+- `comprasPorCliente(ventas)`
+- `clientesRecurrentesMap(ventas)`
+
+Las versiones optimizadas tienen una complejidad temporal esperada O(n) y espacial O(n) en el peor caso.
+
+### 6. Pruebas y mediciones
+
+Se verificaron las tres implementaciones utilizando los mismos conjuntos de ventas.
+
+| Conjunto | Original vs. Set | Original vs. Map |
+|---|---|---|
+| 12 ventas | true | true |
+| 5.000 ventas | true | true |
+
+Para comparar los resultados se utilizó `sort()` y `JSON.stringify()`, evitando diferencias de orden y comparaciones por referencia.
+
+#### Tabla de rendimiento
+
+Todos los tiempos están expresados en milisegundos.
+
+| Ventas | Original | Set | Map |
+|---:|---:|---:|---:|
+| 1.000 | 10.125 | 0.508 | 0.750 |
+| 10.000 | 437.115 | 2.970 | 3.306 |
+| 100.000 | 119288* | 56.672 | 37.068 |
+
+*La medición de la versión original con 100.000 ventas corresponde al MiniReto 6. No se repitió debido a su elevado tiempo de ejecución.*
+
+Se realizó una ejecución por algoritmo y tamaño de entrada.
+
+#### Factores de crecimiento
+
+| Incremento de ventas | Original | Set | Map |
+|---|---:|---:|---:|
+| 1.000 a 10.000 | 43.17 | 5.85 | 4.41 |
+| 10.000 a 100.000 | No medido | 19.08 | 11.21 |
+
+Los resultados muestran un crecimiento considerablemente menor en las versiones optimizadas, coherente con su complejidad temporal esperada O(n).
+
+#### Intercambio entre tiempo y memoria
+
+Las implementaciones optimizadas utilizan memoria adicional para almacenar información sobre los clientes y evitar búsquedas repetitivas.
+
+La versión original utiliza O(1) de memoria auxiliar sin contar el arreglo de salida, mientras que las versiones Set y Map pueden utilizar O(n).
+
+Este intercambio permite reducir considerablemente el tiempo de ejecución.
+
+#### Decisión técnica
+
+La elección entre Set y Map depende de las restricciones técnicas y las reglas de negocio.
+
+Set resulta adecuado cuando únicamente necesitamos identificar clientes recurrentes. Map resulta más conveniente cuando también necesitamos consultar la cantidad de compras de cada cliente o reutilizar esa información en futuros análisis.
+
+No se realizaron mediciones de consumo de memoria, por lo que no se puede determinar cuál implementación consume menos memoria real.
+
+#### Conclusión
+
+Ambas implementaciones optimizadas cumplen el requisito de procesar 100.000 ventas en menos de un segundo.
+
+Se comprobó que elegir una estructura de datos adecuada puede mejorar significativamente el rendimiento de un algoritmo sin modificar el lenguaje de programación.
