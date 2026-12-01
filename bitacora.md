@@ -622,3 +622,89 @@ No se realizaron mediciones de consumo de memoria, por lo que no se puede determ
 Ambas implementaciones optimizadas cumplen el requisito de procesar 100.000 ventas en menos de un segundo.
 
 Se comprobó que elegir una estructura de datos adecuada puede mejorar significativamente el rendimiento de un algoritmo sin modificar el lenguaje de programación.
+
+## MiniReto 10 — Combos de regalo y frecuencias
+
+### Objetivo
+
+Resolver problemas de complementos y conteo de frecuencias utilizando estructuras clave–valor para conseguir una complejidad temporal lineal esperada.
+
+### Implementaciones
+
+- `comboRegalo()`: búsqueda de dos productos mediante fuerza bruta.
+- `comboRegaloMap()`: búsqueda optimizada mediante complementos y Map.
+- `productoEstrellaPorCiudad()`: agrupación y conteo de productos mediante Maps anidados.
+- `primerClienteUnico()`: búsqueda del primer cliente con una única compra, reutilizando `comprasPorCliente()`.
+
+### Tabla de traza: combo de $87.000
+
+| Iteración | Precio actual | Complemento | ¿Existe en Map? | Acción |
+|---|---:|---:|---|---|
+| 1 | 26000 | 61000 | No | Guardar producto |
+| 2 | 42000 | 45000 | No | Guardar producto |
+| 3 | 45000 | 42000 | Sí | Retornar combinación |
+
+### Pruebas de combos
+
+| Valor | Resultado | Estado |
+|---|---|---|
+| 87000 | Huila 500 g + Sierra 500 g | Correcto |
+| 61000 | Nariño 250 g + Taza de cerámica | Correcto |
+| 10000 | null | Correcto |
+| Catálogo vacío | null | Correcto |
+
+Ambas implementaciones devolvieron los resultados esperados.
+
+### Producto estrella por ciudad
+
+| Ciudad | Producto ganador | Frecuencia |
+|---|---|---:|
+| Medellín | Origen Huila 500 g | 2 |
+| Bogotá | Origen Nariño 250 g | 3 |
+| Cali | Prensa francesa | 1 |
+| Pereira | Origen Huila 500 g | 1 |
+
+**Decisiones:**
+
+- Normalizar los nombres de las ciudades.
+- Contar apariciones en los registros, no unidades vendidas.
+- Incluir los registros con cantidad cero, dado que se cuentan apariciones.
+- En caso de empate, seleccionar el primer producto registrado mediante el orden de inserción del Map y el operador `>`.
+- Retornar un objeto vacío cuando no existan ventas.
+
+### Primer cliente único
+
+| Caso | Resultado | Estado |
+|---|---|---|
+| Ventas originales | C04 | Correcto |
+| Arreglo vacío | null | Correcto |
+| Todos los clientes recurrentes | null | Correcto |
+
+### Análisis de complejidad
+
+| Función | Tiempo | Espacio |
+|---|---|---|
+| comboRegalo | O(n²) | O(1) |
+| comboRegaloMap | O(n) esperado | O(n) |
+| productoEstrellaPorCiudad | O(n) esperado | O(n) |
+| primerClienteUnico | O(n) esperado | O(n) |
+
+### Justificación
+
+- Fuerza bruta: compara pares de productos mediante bucles anidados.
+- Complementos: utiliza un Map para consultar precios previamente registrados en una sola pasada.
+- Producto estrella: agrupa las ventas y posteriormente recorre los productos de cada ciudad. Los bucles anidados no generan una complejidad cuadrática porque cada Map interno contiene únicamente los productos de su ciudad.
+- Cliente único: realiza como máximo dos recorridos lineales y utiliza un Map de frecuencias.
+
+### Aprendizajes
+
+- Búsqueda de complementos mediante Map.
+- Conteo de frecuencias.
+- Maps anidados y referencias a objetos.
+- Reutilización de funciones.
+- Resolución de empates.
+- Diferencia entre bucles anidados lineales y cuadráticos.
+
+### Conclusión
+
+Las estructuras clave–valor permiten evitar búsquedas repetitivas, reduciendo la complejidad temporal a cambio de utilizar memoria adicional.

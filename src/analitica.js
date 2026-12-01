@@ -1,4 +1,5 @@
 const ventas = require("./datos");
+const catalogo = require("./catalogo")
 
 function valorVenta(venta) {
     const subtotal = venta.cantidad * venta.precio;
@@ -333,6 +334,92 @@ function clientesRecurrentesMap(ventas) {
     return recurrentes;
 }
 
+//Minireto 9 
+function comboRegalo(catalogo, valor) {
+        for (let i = 0; i < catalogo.length; i++){
+            for(let j = i + 1; j < catalogo.length; j++){
+                if (catalogo[i].precio + catalogo[j].precio === valor){
+                    return {[catalogo[i].producto]: catalogo[i].precio, [catalogo[j].producto]: catalogo[j].precio, suma: catalogo[i].precio + catalogo[j].precio }
+                } 
+            }
+        }
+    return null
+}
+
+function comboRegaloMap(catalogo, valor) {
+    const vistos = new Map();
+
+    for (const elemento of catalogo) {
+        const complemento = valor - elemento.precio;
+
+        if (vistos.has(complemento)) {
+            return {
+                [vistos.get(complemento)]: complemento,
+                [elemento.producto]: elemento.precio,
+                suma: complemento + elemento.precio
+            }
+        }
+
+        vistos.set(elemento.precio, elemento.producto);
+    }
+
+    return null;
+}
+
+function productoEstrellaPorCiudad(ventas) {
+    const ciudades = new Map();
+
+    // 1. Agrupar ciudades y contar productos
+    for (const elemento of ventas) {
+        const ciudadMinuscula = elemento.ciudad.trim().toLowerCase();
+        const ciudad = ciudadMinuscula.charAt(0).toUpperCase() + ciudadMinuscula.slice(1);
+
+        if (!ciudades.has(ciudad)) {
+            ciudades.set(ciudad, new Map());
+        }
+
+        const productos = ciudades.get(ciudad);
+
+        if (productos.has(elemento.producto)) {
+            const contador = productos.get(elemento.producto);
+            productos.set(elemento.producto, contador + 1);
+        } else {
+            productos.set(elemento.producto, 1);
+        }
+    }
+
+    // 2. Encontrar el producto ganador de cada ciudad
+    const resultado = {};
+
+    for (const [ciudad, productos] of ciudades) {
+        let productoGanador = null;
+        let frecuenciaMayor = 0;
+
+        for (const [producto, frecuencia] of productos) {
+            if (frecuencia > frecuenciaMayor) {
+                frecuenciaMayor = frecuencia;
+                productoGanador = producto;
+            }
+        }
+
+        resultado[ciudad] = productoGanador;
+    }
+
+    return resultado;
+}
+
+function primerClienteUnico(ventas) {
+    const compras = comprasPorCliente(ventas);
+
+    for (const elemento of ventas) {
+        if (compras.get(elemento.cliente) === 1) {
+            return elemento.cliente;
+        }
+    }
+
+    return null;
+}
+
 if (require.main === module) {
     // Pruebas con el arreglo completo
     console.log(valorVenta(ventas[0]));
@@ -409,6 +496,46 @@ if (require.main === module) {
     //Mini Reto 8
     console.log("---Clientes Recurrentes con Set---")
     console.log(clientesRecurrentesSet(ventas))
+
+    //Mini Reto 9
+    console.log("---Combo Regalo---")
+    console.log(comboRegalo(catalogo, 87000))
+
+    console.log("---Combo Regalo con Map---")
+    console.log(comboRegaloMap(catalogo, 87000))
+    console.log(comboRegaloMap(catalogo, 61000))
+    console.log(comboRegaloMap(catalogo, 10000))
+
+    console.log("---Combo Regalo varios valores---")
+    for (const valor of [87000, 61000, 10000]) {
+        console.log("Valor:", valor);
+        console.log("Original:", comboRegalo(catalogo, valor));
+        console.log("Map:", comboRegaloMap(catalogo, valor));
+
+        console.log("---Combo Regalo arreglo vacio---")
+        console.log(comboRegalo([], 87000));
+        console.log(comboRegaloMap([], 87000));
+
+        console.log("---Producto Estrella Por Ciudad---");
+        console.log(productoEstrellaPorCiudad(ventas));
+
+        console.log("---Producto Estrella Arreglo Vacío---");
+        console.log(productoEstrellaPorCiudad([]));
+    }
+
+    console.log("---Primer Cliente Único---");
+    console.log(primerClienteUnico(ventas));
+
+    console.log("---Primer Cliente Único: Arreglo Vacío---");
+    console.log(primerClienteUnico([]));
+
+    console.log("---Primer Cliente Único: Todos Recurrentes---");
+    console.log(primerClienteUnico([
+        { cliente: "C01" },
+        { cliente: "C02" },
+        { cliente: "C01" },
+        { cliente: "C02" }
+    ]));
 }
 
 // Exportaciones
@@ -436,5 +563,9 @@ module.exports = {
     totalCiudadUnaPasada,
     clientesRecurrentesSet,
     comprasPorCliente,
-    clientesRecurrentesMap
+    clientesRecurrentesMap,
+    comboRegalo,
+    comboRegaloMap,
+    productoEstrellaPorCiudad,
+    primerClienteUnico
 };
