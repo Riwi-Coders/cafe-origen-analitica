@@ -223,3 +223,111 @@ los resultados y el orden del algoritmo original.
 
 La solución será implementada y evaluada en el
 siguiente MiniReto.
+
+## 7. MiniReto 12 — Rendimiento del motor v1.0
+
+### 7.1. Comparación histórica de reportes
+
+Se recuperó la versión v0.1 desde el commit `989ae8b` mediante Git, utilizando una carpeta temporal para conservar intacta la versión actual.
+
+Para cada tamaño se generó un único conjunto de ventas, compartido por ambas versiones mediante `require.cache`.
+
+| Registros | Reporte v0.1 | Reporte v1.0 | Diferencia |
+|---:|---:|---:|---:|
+| 10.000 | 68.415 ms | 93.538 ms | 25.123 ms |
+| 100.000 | 151.993 ms | 258.406 ms | 106.413 ms |
+
+La versión v1.0 incorpora seis análisis adicionales. Por tanto, esta comparación histórica no representa una comparación de cargas de trabajo equivalentes.
+
+### 7.2. Tiempo completo de ejecución
+
+Se utilizó el comando `time` para medir la ejecución completa del programa, incluyendo el arranque de Node.js, la generación de datos y la presentación del reporte.
+
+| Registros | Tiempo interno | Tiempo real |
+|---:|---:|---:|
+| 10.000 | 99.978 ms | 0.27 s |
+| 100.000 | 299.949 ms | 0.57 s |
+| 100.000 — Verificación final | 312.475 ms | 0.59 s |
+
+El motor cumple el requisito de procesar 100.000 ventas en menos de cinco segundos.
+
+En la verificación final utilizó únicamente el 11.8 % del tiempo máximo permitido.
+
+### 7.3. Optimización de clientes recurrentes
+
+| Registros | Algoritmo original | Set | Map |
+|---:|---:|---:|---:|
+| 1.000 | 10.125 ms | 0.508 ms | 0.750 ms |
+| 10.000 | 437.115 ms | 2.970 ms | 3.306 ms |
+| 100.000 | 119288 ms | 56.672 ms | 37.068 ms |
+
+Las mediciones de 100.000 registros del algoritmo original corresponden a una ejecución anterior con otro conjunto de datos generado.
+
+Con 10.000 registros y utilizando el mismo conjunto de datos, la implementación con Set obtuvo una reducción del tiempo de ejecución del 99.32 %, siendo aproximadamente 147 veces más rápida que la implementación original.
+
+Las verificaciones confirmaron que las implementaciones identifican los mismos clientes recurrentes, aunque el orden de aparición puede variar.
+
+### 7.4. Complejidad de las nuevas funciones
+
+| Función | Tiempo | Espacio auxiliar |
+|---|---|---|
+| clientesRecurrentesSet | O(n) esperado | O(n) |
+| comprasPorCliente | O(n) esperado | O(n) |
+| clientesRecurrentesMap | O(n) esperado | O(n) |
+| productoEstrellaPorCiudad | O(n) esperado | O(n) |
+| comboRegalo | O(m²) | O(1) |
+| comboRegaloMap | O(m) esperado | O(m) |
+| primerClienteUnico | O(n) esperado | O(n) |
+| mejorSemanaBruta | O(d × k) | O(1) |
+| mejorSemana | O(d) | O(1) |
+| parMasCercano | O(m log m) | O(m) |
+| Agrupación de ventas diarias | O(n) | O(1) |
+
+Donde:
+
+- n: cantidad de ventas.
+- m: cantidad de productos del catálogo.
+- d: cantidad de días analizados.
+- k: tamaño de la ventana.
+
+La agrupación diaria utiliza espacio constante porque septiembre contiene exactamente 30 días.
+
+Las complejidades de Set y Map consideran tiempos de acceso esperados constantes.
+
+La complejidad de `parMasCercano` está dominada por el ordenamiento del catálogo en Node.js.
+
+La implementación de fuerza bruta de `mejorSemanaBruta` tiene complejidad O(d × k) como cota superior general. Si k permanece constante, su complejidad temporal es O(d).
+
+### 7.5. Estrategias de optimización implementadas
+
+| Problema | Estrategia | Beneficio |
+|---|---|---|
+| Clientes recurrentes | Set | Elimina ciclos anidados y búsquedas repetidas. |
+| Compras por cliente | Map | Almacena frecuencias en una sola pasada. |
+| Ingresos por ciudad | Una sola pasada | Reduce recorridos y arreglos intermedios. |
+| Combo exacto | Map | Evita evaluar todas las parejas posibles. |
+| Producto estrella | Tablas de frecuencias | Agrupa y compara ocurrencias. |
+| Cliente para cupón | Map | Identifica clientes con una sola compra. |
+| Mejor semana | Sliding Window | Evita recalcular cada ventana completa. |
+| Combo más cercano | Two Pointers | Reduce la búsqueda de parejas después de ordenar. |
+
+### 7.6. Metodología y limitaciones
+
+- Sistema operativo: Kali Linux.
+- Node.js: v20.19.5.
+- Una ejecución por versión y tamaño en la comparación histórica.
+- La comparación histórica excluye la generación de datos y el arranque de Node.js.
+- Los datos generados son idénticos para ambas versiones dentro de cada comparación histórica.
+- La salida del reporte se captura durante la comparación histórica.
+- Los tiempos pueden variar según el hardware, los procesos activos y los datos generados.
+- Las implementaciones de fuerza bruta se conservan con fines educativos y comparativos, pero no se ejecutan en el reporte final.
+
+### 7.7. Conclusión
+
+El motor Café Origen v1.0 amplía las capacidades de análisis comercial mediante estructuras de datos y estrategias algorítmicas eficientes.
+
+Las optimizaciones implementadas permiten evitar algoritmos cuadráticos y cúbicos dentro del reporte principal.
+
+Las pruebas finales confirmaron que el motor conserva los resultados esperados con los datos originales y puede procesar 100.000 registros en menos de cinco segundos en el entorno evaluado.
+
+El objetivo de rendimiento establecido para la versión v1.0 se considera cumplido.

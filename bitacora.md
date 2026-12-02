@@ -808,3 +808,226 @@ En `parMasCercano()`, el recorrido de los punteros es O(n), pero el ordenamiento
 La ventana deslizante evita recalcular valores que ya fueron procesados. La técnica de dos punteros aprovecha el orden de los datos para descartar combinaciones innecesarias.
 
 Ambas estrategias permiten mejorar la eficiencia del motor sin modificar los datos originales.
+
+## MiniReto 12 — Rendimiento del motor v1.0
+
+### Comparación histórica de reportes
+
+Se recuperó la versión v0.1 desde el commit `989ae8b` mediante Git, utilizando una carpeta temporal para conservar intacta la versión actual.
+
+Para cada tamaño se generó un único conjunto de ventas, compartido por ambas versiones mediante `require.cache`.
+
+| Registros | Reporte v0.1 | Reporte v1.0 | Diferencia |
+|---:|---:|---:|---:|
+| 10.000 | 68.415 ms | 93.538 ms | 25.123 ms |
+| 100.000 | 151.993 ms | 258.406 ms | 106.413 ms |
+
+La versión v1.0 presenta un tiempo de ejecución superior debido a la incorporación de nuevas funcionalidades. Por tanto, esta comparación histórica no representa una comparación de cargas de trabajo equivalentes.
+
+### Tiempo de ejecución completo
+
+Se utilizó el comando `time` para medir la ejecución completa del programa, incluyendo el arranque de Node.js, la generación de datos y la presentación del reporte.
+
+| Registros | Tiempo interno | Tiempo real |
+|---:|---:|---:|
+| 10.000 | 99.978 ms | 0.27 s |
+| 100.000 | 299.949 ms | 0.57 s |
+
+El motor cumple el requisito de procesar 100.000 ventas en menos de cinco segundos, utilizando únicamente el 11.4 % del tiempo máximo permitido en la ejecución medida.
+
+### Evidencia de optimización de algoritmos
+
+Resultados obtenidos durante el MiniReto 9 con 10.000 ventas:
+
+| Algoritmo | Tiempo |
+|---|---:|
+| Clientes recurrentes original | 437.115 ms |
+| Clientes recurrentes con Set | 2.970 ms |
+| Clientes recurrentes con Map | 3.306 ms |
+
+La implementación con Set reduce el tiempo de ejecución aproximadamente un 99.32 % respecto al algoritmo original.
+
+### Complejidad de las nuevas funciones
+
+| Función | Tiempo | Espacio auxiliar |
+|---|---|---|
+| clientesRecurrentesSet | O(n) esperado | O(n) |
+| comprasPorCliente | O(n) esperado | O(n) |
+| clientesRecurrentesMap | O(n) esperado | O(n) |
+| productoEstrellaPorCiudad | O(n) esperado | O(n) |
+| comboRegaloMap | O(m) esperado | O(m) |
+| primerClienteUnico | O(n) esperado | O(n) |
+| mejorSemana | O(d) | O(1) |
+| parMasCercano | O(m log m) | O(m) |
+| Agrupación de ventas diarias | O(n) | O(1) |
+
+Donde:
+
+- n: cantidad de ventas.
+- m: cantidad de productos del catálogo.
+- d: cantidad de días analizados.
+
+La agrupación diaria utiliza espacio constante porque septiembre contiene exactamente 30 días. Las complejidades de Set y Map consideran tiempos de acceso esperados constantes.
+
+La complejidad de `parMasCercano` está dominada por el ordenamiento del catálogo en Node.js.
+
+### Metodología y limitaciones
+
+- Entorno: Kali Linux.
+- Node.js: v20.19.5.
+- Una ejecución por versión y tamaño en la comparación histórica.
+- La comparación histórica excluye la generación de datos y el arranque de Node.js.
+- Los datos generados son idénticos para ambas versiones dentro de cada comparación.
+- Los algoritmos de fuerza bruta se conservan con fines educativos y comparativos, pero no se ejecutan en el reporte final.
+
+### Conclusión
+
+El motor Café Origen v1.0 amplía las capacidades de análisis comercial mediante estructuras de datos y estrategias algorítmicas eficientes, incluyendo Set, Map, tablas de frecuencias, sliding window y two pointers.
+
+El reporte final evita los algoritmos cuadráticos y cúbicos de las implementaciones originales y cumple el objetivo de rendimiento establecido para 100.000 registros.
+
+## Uso de inteligencia artificial durante el proyecto
+
+Durante el desarrollo del proyecto Café Origen utilicé ChatGPT como herramienta de apoyo técnico y de aprendizaje, con el objetivo de fortalecer mis conocimientos en JavaScript, estructuras de datos y complejidad algorítmica.
+
+### ¿Cómo utilicé la IA?
+
+- **Comprensión de conceptos:** solicité explicaciones sobre arreglos, métodos de JavaScript, notación Big O, complejidad temporal y espacial, Set, Map, Sliding Window y Two Pointers.
+- **Generación de código:** utilicé la IA para obtener propuestas de implementación, ejemplos de código y alternativas de solución para los diferentes retos.
+- **Análisis de algoritmos:** trabajé con tablas de traza, simulaciones de iteraciones y explicaciones paso a paso para comprender el comportamiento de los algoritmos.
+- **Depuración:** compartí errores encontrados durante la ejecución del código para identificar sus causas y posibles soluciones.
+- **Evaluación del aprendizaje:** respondí preguntas de comprensión planteadas por la IA para identificar vacíos en mis conocimientos y reforzar los conceptos que presentaban mayor dificultad.
+- **Medición del rendimiento:** recibí orientación para diseñar pruebas, comparar algoritmos y analizar los resultados obtenidos mediante ejecuciones reales en mi computador.
+- **Documentación:** utilicé la IA como apoyo para organizar y redactar el README, el informe de rendimiento y la bitácora del proyecto.
+
+### Metodología de aprendizaje
+
+Durante el proyecto implementé una metodología de aprendizaje asistido basada en los siguientes pasos:
+
+1. Comprender el problema y su objetivo.
+2. Analizar la lógica de la solución propuesta.
+3. Leer y estudiar el código.
+4. Identificar y resolver dudas.
+5. Ejecutar pruebas y verificar los resultados.
+6. Responder preguntas de comprensión.
+7. Documentar los aprendizajes obtenidos.
+
+Debido al tiempo disponible y al avance de los retos, en algunas actividades utilicé implementaciones completas proporcionadas por la IA, priorizando su comprensión, análisis y verificación sobre la construcción autónoma desde cero.
+
+### Reflexión personal
+
+El uso de inteligencia artificial me permitió avanzar en el proyecto y comprender conceptos que inicialmente me resultaban complejos, especialmente la notación Big O, las ventanas deslizantes y la técnica de dos punteros.
+
+También identifiqué que comprender una solución existente no equivale necesariamente a ser capaz de desarrollarla de manera autónoma. Por esta razón, reconozco la necesidad de continuar practicando estos algoritmos sin asistencia para consolidar mis conocimientos.
+
+La IA fue una herramienta de acompañamiento durante el proceso, pero las pruebas, mediciones y verificaciones del proyecto se realizaron mediante ejecuciones reales en mi entorno de desarrollo.
+
+Mi objetivo a futuro es reducir progresivamente la dependencia de la IA para generar soluciones completas y utilizarla principalmente como herramienta de consulta, revisión y retroalimentación técnica.
+
+## MiniReto 12 — Integración y lanzamiento de Café Origen v1.0
+
+### Objetivo
+
+Integrar las funcionalidades desarrolladas durante los 12 MiniRetos en un motor de analítica comercial eficiente, documentado y capaz de procesar grandes volúmenes de datos.
+
+### Resumen de los 12 MiniRetos
+
+| MiniReto | Actividad desarrollada | Aprendizaje principal |
+|---|---|---|
+| 1 | Exploración de datos, diccionario de datos y casos borde. | Arreglos, objetos y comprensión de los datos. |
+| 2 | Implementación de funciones de analítica mediante ciclos. | Recorridos, acumuladores, contadores y condicionales. |
+| 3 | Implementación de funciones mediante métodos de arreglos. | Map, Filter, Reduce y agrupación de información. |
+| 4 | Construcción del reporte comercial v0.1. | Modularización, depuración y presentación de resultados. |
+| 5 | Generación de ventas sintéticas y conteo de operaciones. | Introducción a la complejidad algorítmica y Big O. |
+| 6 | Medición y análisis del algoritmo de clientes recurrentes. | Crecimiento del tiempo de ejecución y problemas de escalabilidad. |
+| 7 | Optimización de recorridos y estructuras intermedias. | Complejidad temporal, espacial y procesamiento en una sola pasada. |
+| 8 | Elaboración del informe de rendimiento v0.2 y revisión entre compañeros. | Documentación técnica, mediciones y retroalimentación. |
+| 9 | Optimización de clientes recurrentes mediante Set y Map. | Búsquedas eficientes y eliminación de ciclos anidados. |
+| 10 | Implementación de combos, productos estrella y selección de clientes. | Tablas de frecuencias y búsqueda de complementos. |
+| 11 | Implementación de Sliding Window y Two Pointers. | Optimización de problemas sobre secuencias y arreglos ordenados. |
+| 12 | Integración del motor v1.0, argumentos de consola y pruebas finales. | Integración de algoritmos, rendimiento y documentación de producto. |
+
+### Estrategias algorítmicas aprendidas
+
+| Estrategia | Aplicación | Beneficio |
+|---|---|---|
+| Recorrido lineal | Cálculo de ingresos y unidades. | Procesamiento en O(n). |
+| Acumuladores | Suma y agrupación de ventas. | Consolidación de información. |
+| Una sola pasada | Cálculo de ingresos por ciudad. | Menor consumo de memoria auxiliar. |
+| Set | Clientes recurrentes. | Evita comparaciones repetitivas. |
+| Map | Frecuencias y combos exactos. | Búsqueda y almacenamiento eficientes. |
+| Tablas de frecuencias | Producto estrella y cliente para cupón. | Identificación de ocurrencias. |
+| Sliding Window | Mejor semana de ventas. | Evita recalcular ventanas completas. |
+| Two Pointers | Combo más cercano al presupuesto. | Evita evaluar todas las parejas posibles después de ordenar. |
+
+### Evolución del motor
+
+**Versión v0.1**
+
+- Analítica básica de ventas.
+- Procesamiento de los 12 registros originales.
+- Reporte comercial por consola.
+- Funciones implementadas mediante ciclos y métodos de arreglos.
+
+**Versión v0.2**
+
+- Generación de grandes conjuntos de datos.
+- Instrumentación y conteo de operaciones.
+- Análisis de complejidad temporal y espacial.
+- Identificación de oportunidades de optimización.
+- Documentación del rendimiento.
+
+**Versión v1.0**
+
+- Integración de algoritmos optimizados.
+- Generación de datos mediante argumentos de consola.
+- Identificación de clientes recurrentes.
+- Productos estrella por ciudad.
+- Combos de regalo exactos y cercanos al presupuesto.
+- Selección de clientes para cupones.
+- Identificación de la mejor semana consecutiva.
+- Documentación técnica y comercial.
+
+### Resultados de rendimiento
+
+| Cantidad de registros | Tiempo completo de ejecución v1.0 |
+|---:|---:|
+| 10.000 | 0.27 segundos |
+| 100.000 | 0.57 segundos |
+
+El motor cumple el requisito de procesar 100.000 registros en menos de cinco segundos en el entorno evaluado.
+
+La optimización de clientes recurrentes mediante Set permitió reducir el tiempo de ejecución de 437.115 ms a 2.970 ms con 10.000 registros, equivalente a una reducción aproximada del 99.32 %.
+
+### Dificultades durante el aprendizaje
+
+Durante el desarrollo identifiqué dificultades relacionadas con:
+
+- La interpretación de la notación Big O.
+- La diferencia entre cantidad de operaciones y complejidad algorítmica.
+- El crecimiento de los algoritmos con ciclos anidados.
+- El funcionamiento interno de Set y Map.
+- La actualización de valores mediante Sliding Window.
+- El movimiento de los índices en Two Pointers.
+- La diferencia entre las posiciones de un arreglo y los valores almacenados.
+- La representación de días sin ventas para conservar la continuidad cronológica.
+
+Para trabajar estas dificultades utilicé tablas de traza, ejemplos concretos, pruebas de escritorio, preguntas de comprensión y ejecuciones reales del código.
+
+### Reflexión final
+
+Durante este proyecto comprendí que desarrollar software no consiste únicamente en obtener un resultado correcto, sino también en analizar cómo se obtiene, cuánto cuesta computacionalmente y cómo se comporta cuando aumenta la cantidad de datos.
+
+Aprendí que dos algoritmos pueden resolver el mismo problema y presentar diferencias significativas en rendimiento y consumo de memoria.
+
+También comprendí la importancia de seleccionar estructuras de datos y estrategias algorítmicas según las características del problema, en lugar de utilizar siempre ciclos tradicionales.
+
+Aunque logré comprender las estrategias trabajadas, todavía necesito fortalecer mi capacidad de implementarlas de manera autónoma, especialmente Sliding Window, Two Pointers y la selección de estructuras de datos.
+
+Mi siguiente objetivo es consolidar estos conocimientos mediante ejercicios independientes, reduciendo progresivamente la asistencia de inteligencia artificial.
+
+### Conclusión
+
+Café Origen v1.0 representa la integración de los conocimientos adquiridos durante los 12 MiniRetos, desde el manejo básico de arreglos hasta la implementación de estrategias de optimización algorítmica.
+
+El resultado es un motor funcional, modular, documentado y con rendimiento comprobado mediante pruebas reales.
