@@ -420,6 +420,100 @@ function primerClienteUnico(ventas) {
     return null;
 }
 
+function mejorSemanaBruta(dias, k) {
+    if (k <= 0 || k > dias.length) {
+        return null;
+    }
+
+    let totalMaximo = -Infinity;
+    let diaInicio = 0;
+
+    for (let i = 0; i <= dias.length - k; i++) {
+        let suma = 0;
+
+        for (let j = i; j < i + k; j++) {
+            suma += dias[j];
+        }
+
+        if (suma > totalMaximo) {
+            totalMaximo = suma;
+            diaInicio = i + 1;
+        }
+    }
+
+    return { totalMaximo, diaInicio };
+}
+
+function mejorSemana(dias, k) {
+    if (k <= 0 || k > dias.length) {
+        return null;
+    }
+
+    let suma = 0;
+
+    // Calcular la primera ventana
+    for (let i = 0; i < k; i++) {
+        suma += dias[i];
+    }
+
+    let totalMaximo = suma;
+    let diaInicio = 1;
+
+    // Desplazar la ventana
+    for (let i = k; i < dias.length; i++) {
+        suma += dias[i];
+        suma -= dias[i - k];
+
+        if (suma > totalMaximo) {
+            totalMaximo = suma;
+            diaInicio = i - k + 2;
+        }
+    }
+
+    return { totalMaximo, diaInicio };
+}
+
+function parMasCercano(precios, presupuesto) {
+    const ordenados = [...precios].sort(
+        (a, b) => a.precio - b.precio
+    );
+
+    let izquierda = 0;
+    let derecha = ordenados.length - 1;
+
+    let mejorSuma = -Infinity;
+    let mejorPar = null;
+
+    while (izquierda < derecha) {
+        const producto1 = ordenados[izquierda];
+        const producto2 = ordenados[derecha];
+
+        const suma = producto1.precio + producto2.precio;
+
+        if (suma <= presupuesto) {
+            if (suma > mejorSuma) {
+                mejorSuma = suma;
+
+                mejorPar = {
+                    [producto1.producto]: producto1.precio,
+                    [producto2.producto]: producto2.precio,
+                    suma: suma
+                };
+            }
+
+            if (suma === presupuesto) {
+                return mejorPar;
+            }
+
+            izquierda++;
+        } else {
+            derecha--;
+        }
+    }
+
+    return mejorPar;
+}
+
 if (require.main === module) {
     // Pruebas con el arreglo completo
     console.log(valorVenta(ventas[0]));
@@ -536,6 +630,16 @@ if (require.main === module) {
         { cliente: "C01" },
         { cliente: "C02" }
     ]));
+
+    console.log("--- Par más cercano al presupuesto ---");
+
+    for (const presupuesto of [100000, 140000, 40000]) {
+        console.log("Presupuesto:", presupuesto);
+        console.log(parMasCercano(catalogo, presupuesto));
+    }
+
+    console.log("--- Catálogo vacío ---");
+    console.log(parMasCercano([], 100000));
 }
 
 // Exportaciones
@@ -567,5 +671,8 @@ module.exports = {
     comboRegalo,
     comboRegaloMap,
     productoEstrellaPorCiudad,
-    primerClienteUnico
+    primerClienteUnico,
+    mejorSemanaBruta,
+    mejorSemana,
+    parMasCercano
 };

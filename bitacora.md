@@ -708,3 +708,103 @@ Ambas implementaciones devolvieron los resultados esperados.
 ### Conclusión
 
 Las estructuras clave–valor permiten evitar búsquedas repetitivas, reduciendo la complejidad temporal a cambio de utilizar memoria adicional.
+
+## MiniReto 11 — La mejor racha y el presupuesto exacto
+
+### Objetivo
+
+Aplicar las técnicas de ventana deslizante y dos punteros para reducir el trabajo repetido en la búsqueda de resultados.
+
+### Ventana deslizante (Sliding Window)
+
+Se implementaron dos versiones para encontrar los k días consecutivos con mayores ingresos:
+
+- `mejorSemanaBruta()`: calcula cada ventana desde cero mediante ciclos anidados.
+- `mejorSemana()`: calcula la primera ventana y reutiliza su suma, agregando el elemento nuevo y restando el más antiguo.
+
+La variable `k` representa la cantidad de días consecutivos que debe contener cada ventana.
+
+#### Traza de las primeras tres ventanas de septiembre
+
+| Ventana | Días | Operación | Total |
+|---|---|---|---:|
+| 1 | 1–7 | 320 + 410 + 280 + 390 + 510 + 620 + 700 | 3230 |
+| 2 | 2–8 | 3230 + 300 − 320 | 3210 |
+| 3 | 3–9 | 3210 + 290 − 410 | 3090 |
+
+Representación de los desplazamientos:
+
+```text
+[320 410 280 390 510 620 700] 300 290
+ 320 [410 280 390 510 620 700 300] 290
+ 320 410 [280 390 510 620 700 300 290]
+```
+
+El mejor periodo de septiembre comienza el día 24 y termina el día 30, con ingresos de $3.670.000 COP.
+
+### Pruebas de rendimiento
+
+Se utilizaron los mismos 100.000 valores aleatorios para ambas funciones, con una ventana de siete días.
+
+| Ejecución | Fuerza bruta | Ventana deslizante | Resultados iguales |
+|---|---:|---:|---|
+| 1 | 4,662 ms | 3,596 ms | Sí |
+| 2 | 4,124 ms | 3,169 ms | Sí |
+| 3 | 4,120 ms | 2,650 ms | Sí |
+| Promedio | 4,302 ms | 3,138 ms | — |
+
+La versión optimizada redujo aproximadamente un 27 % el tiempo promedio de estas tres ejecuciones.
+
+Ambas versiones retornaron `null` cuando k era mayor que la longitud del arreglo.
+
+### Dos punteros (Two Pointers)
+
+La función `parMasCercano()` busca dos productos cuya suma sea lo más cercana posible al presupuesto sin superarlo.
+
+Primero se ordena una copia del catálogo de menor a mayor. Posteriormente, se utilizan dos punteros:
+
+- Si la suma supera el presupuesto, se disminuye el puntero derecho.
+- Si la suma es inferior al presupuesto, se aumenta el puntero izquierdo.
+- Si la suma es exacta, se retorna inmediatamente el resultado.
+
+El recorrido termina cuando los punteros se encuentran, evitando seleccionar el mismo elemento dos veces.
+
+#### Traza con presupuesto de $100.000 COP
+
+| Izquierda | Derecha | Precio izquierdo | Precio derecho | Suma | Acción | Mejor suma |
+|---:|---:|---:|---:|---:|---|---:|
+| 0 | 7 | 18000 | 120000 | 138000 | derecha-- | — |
+| 0 | 6 | 18000 | 95000 | 113000 | derecha-- | — |
+| 0 | 5 | 18000 | 79000 | 97000 | izquierda++ | 97000 |
+| 1 | 5 | 26000 | 79000 | 105000 | derecha-- | 97000 |
+| 1 | 4 | 26000 | 45000 | 71000 | izquierda++ | 97000 |
+| 2 | 4 | 35000 | 45000 | 80000 | izquierda++ | 97000 |
+| 3 | 4 | 42000 | 45000 | 87000 | izquierda++ | 97000 |
+| 4 | 4 | — | — | — | Fin del ciclo | 97000 |
+
+### Resultados de las pruebas
+
+| Presupuesto | Productos | Resultado |
+|---:|---|---:|
+| $100.000 | Filtros de papel x100 y Origen Huila 1 kg | $97.000 |
+| $140.000 | Origen Sierra 500 g y Prensa francesa | $140.000 |
+| $40.000 | Sin combinación posible | null |
+| Catálogo vacío | Sin productos | null |
+
+### Complejidad algorítmica
+
+| Función | Temporal | Espacial | Justificación |
+|---|---|---|---|
+| mejorSemanaBruta | O(n × k) | O(1) | Calcula cada ventana desde cero. |
+| mejorSemana | O(n) | O(1) | Reutiliza la suma anterior sin crear arreglos adicionales. |
+| parMasCercano | O(n log n) | O(n) | Ordena una copia del catálogo y realiza un recorrido lineal con dos punteros. |
+
+Cuando k permanece fijo, la fuerza bruta también se clasifica como O(n), aunque realiza más operaciones.
+
+En `parMasCercano()`, el recorrido de los punteros es O(n), pero el ordenamiento domina la complejidad temporal total.
+
+### Conclusión
+
+La ventana deslizante evita recalcular valores que ya fueron procesados. La técnica de dos punteros aprovecha el orden de los datos para descartar combinaciones innecesarias.
+
+Ambas estrategias permiten mejorar la eficiencia del motor sin modificar los datos originales.
